@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI 리터러시 인터랙티브 (라이트)</title>
+  <meta name="description" content="중학생 AI 리터러시: 1화면 1문제 + 시나리오 선택 + 윤리 매칭 + 퀴즈 + 성찰" />
+
+  <!-- 1) 스타일리시 폰트: Pretendard (GitHub Pages에서도 CDN으로 로드) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.css">
+
+  <style>
+    :root{
+      --bg1:#f6f8ff;
+      --bg2:#f2fbf7;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --line:#e6e9f5;
+      --shadow: 0 14px 34px rgba(15,23,42,.10);
+      --accent:#4f46e5;
+      --accent2:#06b6d4;
+      --good:#16a34a;
+      --warn:#d97706;
+      --bad:#dc2626;
+      --focus: rgba(79,70,229,.22);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 700px at 15% 10%, rgba(79,70,229,.10), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(6,182,212,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+
+    .container{
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 16px 60px;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 16px;
+      border:1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; }
+    .logo{
+      width: 38px; height: 38px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(79,70,229,.95), rgba(6,182,212,.95));
+      box-shadow: 0 10px 22px rgba(79,70,229,.20);
+      flex: 0 0 auto;
+    }
+    .title{ display:flex; flex-direction:column; gap:2px; }
+    .title b{ font-size: 15px; letter-spacing: .2px; }
+    .title span{ font-size: 12px; color: var(--muted); }
+
+    .progWrap{ flex:1; display:flex; align-items:center; gap:10px; padding: 0 8px; }
+    .progBar{
+      height: 12px; border-radius: 999px; overflow:hidden;
+      border:1px solid var(--line);
+      background: rgba(15,23,42,.03);
+      width: 100%;
+    }
+    .progFill{
+      height:100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s ease;
+    }
+    .progText{ font-size: 12px; color: var(--muted); white-space:nowrap; }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--line);
+      background: rgba(15,23,42,.03);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 860px){
+      .progWrap{ display:none; }
+    }
+
+    /* Main card */
+    main{ margin-top: 16px; }
+    .card{
+      border:1px solid var(--line);
+      border-radius: 22px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .kicker{
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .h1{
+      font-size: 28px;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.2px;
+    }
+
+    .desc{
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 12px 0 0;
+    }
+
+    .q{
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .qTitle{
+      font-size: 22px;
+      margin: 0;
+      line-height: 1.35;
+      letter-spacing: -0.2px;
+    }
+
+    .sub{
+      margin: 10px 0 0;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .row{ display:flex; gap:12px; flex-wrap: wrap; align-items:center; margin-top: 16px; }
+
+    /* Buttons */
+    .btn{
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 16px;
+      cursor:pointer;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.15px;
+      transition: transform .05s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease, opacity .2s ease;
+      user-select:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .btn:hover{
+      border-color: rgba(79,70,229,.25);
+      box-shadow: 0 10px 22px rgba(79,70,229,.10);
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(135deg, rgba(79,70,229,.98), rgba(6,182,212,.92));
+      box-shadow: 0 14px 30px rgba(79,70,229,.20);
+    }
+    .btn.ghost{ background: transparent; }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; box-shadow:none; }
+
+    /* Choice tiles */
+    .choiceGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .choice{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(15,23,42,.02);
+      cursor:pointer;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .05s ease, background .15s ease;
+    }
+    .choice:hover{
+      border-color: rgba(79,70,229,.25);
+      box-shadow: 0 10px 22px rgba(79,70,229,.08);
+    }
+    .choice:active{ transform: translateY(1px); }
+    .choice.on{
+      border-color: rgba(79,70,229,.45);
+      background: rgba(79,70,229,.06);
+      box-shadow: 0 12px 26px rgba(79,70,229,.10);
+    }
+    .choice b{ font-size: 17px; }
+    .choice p{ margin: 8px 0 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
+
+    /* Feedback */
+    .feedback{
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 14px 14px;
+      border:1px solid var(--line);
+      background: rgba(15,23,42,.02);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .feedback.good{ border-color: rgba(22,163,74,.25); background: rgba(22,163,74,.06); }
+    .feedback.warn{ border-color: rgba(217,119,6,.25); background: rgba(217,119,6,.06); }
+    .feedback.bad{ border-color: rgba(220,38,38,.25); background: rgba(220,38,38,.06); }
+
+    /* Inputs */
+    .input, textarea, select{
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid #dbe2ff;
+      background: #ffffff;
+      color: #0b1220;
+      padding: 14px 14px;
+      font-size: 16px;
+      outline: none;
+      box-shadow: 0 8px 18px rgba(15,23,42,.05);
+    }
+    textarea{ min-height: 110px; resize: vertical; }
+
+    .input:focus, textarea:focus, select:focus, .btn:focus{
+      box-shadow: 0 0 0 6px var(--focus);
+      border-color: rgba(79,70,229,.55);
+    }
+
+    /* Select visibility */
+    select{
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #0b1220 50%),
+        linear-gradient(135deg, #0b1220 50%, transparent 50%),
+        linear-gradient(to right, transparent, transparent);
+      background-position:
+        calc(100% - 22px) calc(50% - 3px),
+        calc(100% - 16px) calc(50% - 3px),
+        100% 0;
+      background-size:
+        6px 6px,
+        6px 6px,
+        2.8em 2.8em;
+      background-repeat: no-repeat;
+      padding-right: 42px;
+    }
+    option{ background:#ffffff; color:#0b1220; }
+
+    /* Bottom nav */
+    .nav{
+      margin-top: 14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+    .navLeft{ display:flex; gap:10px; flex-wrap:wrap; }
+    .kbd{
+      border:1px solid var(--line);
+      background: rgba(15,23,42,.03);
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tiny{ font-size: 12px; color: var(--muted); }
+
+    /* Mobile polish */
+    @media (max-width: 520px){
+      .container{ padding: 14px 12px 48px; }
+      .card{ padding: 18px; border-radius: 20px; }
+      .h1{ font-size: 24px; }
+      .qTitle{ font-size: 20px; }
+      .desc{ font-size: 16px; }
+      .row{ gap:10px; }
+      .btn{ width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <b>AI 디지털 리터러시</b>
+          <span>AI, 똑똑하게 쓰는법</span>
+        </div>
+      </div>
+
+      <div class="progWrap" title="진행률">
+        <div class="progBar" aria-hidden="true"><div class="progFill" id="progFill"></div></div>
+        <div class="progText" id="progText">0%</div>
+      </div>
+
+      <div class="row" style="margin:0">
+        <span class="pill" id="stepLabel">Step 1</span>
+        <span class="pill" id="modeLabel">난이도: 기본</span>
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <div class="nav">
+      <div class="navLeft">
+        <button class="btn ghost" id="btnPrev">← 이전</button>
+        <button class="btn primary" id="btnNext">다음 →</button>
+        <button class="btn" id="btnReset" title="처음부터 다시">리셋</button>
+      </div>
+      <div class="tiny">단축키: <span class="kbd">N</span> 다음 / <span class="kbd">P</span> 이전</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const app = $("#app");
+
+  // -----------------------------
+  // Data
+  // -----------------------------
+  const precheckPool = [
+    { id:"pc1", text:"AI로 만든 과제/발표에서 중요한 정보는 출처를 확인한다.", goodIfTrue:true, tip:"출처 확인 습관(검증)" },
+    { id:"pc2", text:"AI가 말하면 대부분 맞을 거라고 생각한다.", goodIfTrue:false, tip:"AI 과신 줄이기(검증)" },
+    { id:"pc3", text:"친구 사진/개인정보를 AI에 올린 적이 있다.", goodIfTrue:false, tip:"개인정보/초상권(보호)" },
+    { id:"pc4", text:"추천 피드가 내 생각을 한쪽 의견에 치우치게 만들 수 있다고 느낀 적이 있다.", goodIfTrue:true, tip:"추천 알고리즘 인식(균형)" },
+    { id:"pc5", text:"AI의 답이 이상하면 질문을 바꿔 다시 확인해본다.", goodIfTrue:true, tip:"재질문/교차검증(검증)" },
+    { id:"pc6", text:"AI 결과를 그대로 쓰지 않고 내 말로 다시 정리한다.", goodIfTrue:true, tip:"내 말로 재구성(책임)" },
+    { id:"pc7", text:"AI에게 근거(출처/이유)를 요청해본 적이 있다.", goodIfTrue:true, tip:"근거 요청(투명성)" },
+    { id:"pc8", text:"AI에 넣은 정보가 어디에 저장될 수 있는지 생각해본 적이 없다.", goodIfTrue:false, tip:"저장/공유 위험(보호)" },
+  ];
+
+  const introCards = [
+    { id:"ic1", scene:"폰을 들자마자 잠금이 풀린다.", tech:"얼굴 인식(컴퓨터 비전)" },
+    { id:"ic2", scene:"숏폼이 내 취향만 계속 보여준다.", tech:"추천 알고리즘(개인화)" },
+    { id:"ic3", scene:"번역 앱이 문장을 자연스럽게 바꿔준다.", tech:"자연어 처리" },
+    { id:"ic4", scene:"사진에서 배경만 쏙 지운다.", tech:"이미지 분할/편집 AI" },
+    { id:"ic5", scene:"스팸 문자를 자동으로 걸러준다.", tech:"분류 모델" },
+    { id:"ic6", scene:"게임에서 이상 행동을 감지한다.", tech:"이상 탐지" },
+  ];
+
+  const principles = [
+    { id:"p_privacy", title:"개인정보 보호", hint:"필요한 만큼만, 안전하게" },
+    { id:"p_fair", title:"공정성", hint:"특정 집단만 불리하지 않게" },
+    { id:"p_trans", title:"투명성", hint:"왜 그런지 알 권리" },
+    { id:"p_resp", title:"책임성", hint:"문제 생기면 절차/책임" },
+    { id:"p_safe", title:"안전/신뢰성", hint:"오류·오탐 줄이기" },
+    { id:"p_control", title:"인간의 통제", hint:"최종 결정은 사람" },
+  ];
+
+  const ethicCases = [
+    { id:"cA", title:"상담 기록을 AI에 그대로 입력", text:"민감한 상담 내용을 그대로 넣으려 한다.", ans:"p_privacy" },
+    { id:"cB", title:"얼굴 인식 출결이 어떤 학생만 실패", text:"특정 학생이 반복적으로 불이익을 받는다.", ans:"p_fair" },
+    { id:"cD", title:"오탐지로 억울한데 정정 창구가 없음", text:"이의제기/정정 절차가 없다.", ans:"p_resp" },
+    { id:"cE", title:"AI 경보만 보고 바로 처벌", text:"사람 확인 없이 조치가 이뤄진다.", ans:"p_control" },
+    { id:"cF", title:"앱이 위치정보를 계속 수집", text:"왜 필요한지/얼마나 저장하는지 모른다.", ans:"p_trans" },
+  ];
+
+  const quiz = [
+    { type:"ox", id:"q1", text:"AI가 말하면 대부분 맞으니 출처 확인은 필요 없다.", ans:"X",
+      exp:"AI는 ‘확률/패턴’이라 틀릴 수 있어요. 중요한 정보는 꼭 검증!" },
+    { type:"ox", id:"q2", text:"추천 알고리즘은 내가 오래 본 콘텐츠를 더 많이 보여줄 수 있다.", ans:"O",
+      exp:"시청시간/클릭 같은 ‘관심 신호’를 강화하는 경우가 많아요." },
+
+    { type:"mc", id:"q3", text:"AI가 만든 글을 과제에 썼다. 가장 적절한 행동은?",
+      opts:["그냥 제출한다","AI 사용 사실을 표시하고, 중요한 내용은 2곳 이상 확인한다","AI가 썼으니 내 책임이 아니다"],
+      ans:1, exp:"표시(투명성) + 검증(신뢰성)이 함께 필요해요." },
+
+    { type:"mc", id:"q4", text:"친구 얼굴 사진을 AI로 편집하려 한다. 먼저 해야 할 일은?",
+      opts:["재미니까 그냥 한다","친구 동의를 구하고, 가능하면 얼굴이 안 보이게 대체한다","몰래 하고 나중에 말한다"],
+      ans:1, exp:"사진/개인정보는 동의가 기본이에요." },
+
+    { type:"select", id:"q5", text:"딥페이크 의심 영상이 단톡방에 올라왔다. 가장 먼저 할 행동은?",
+      opts:[
+        { id:"a1", text:"바로 공유한다" },
+        { id:"a2", text:"출처/원본을 확인하고, 피해 가능성을 알린다" },
+        { id:"a3", text:"재미로 저장만 한다" },
+      ],
+      ans:"a2", exp:"확산 자체가 피해가 될 수 있어요. 먼저 확인하고 신중하게!" },
+
+    { type:"select", id:"q6", text:"AI가 말한 건강정보가 불안하다. 가장 먼저 할 행동은?",
+      opts:[
+        { id:"b1", text:"의료 전문가/공신력 자료로 확인한다" },
+        { id:"b2", text:"댓글 반응이 많으니 믿는다" },
+        { id:"b3", text:"AI가 확신하니 그대로 따른다" },
+      ],
+      ans:"b1", exp:"건강 정보는 ‘근거’와 ‘전문가 확인’이 중요해요." },
+  ];
+
+  const pledgeOptions = [
+    { id:"pl1", text:"나는 AI 답을 사용할 때 출처를 2곳 이상 확인하겠다." },
+    { id:"pl2", text:"나는 과제에 AI를 썼다면 사용 사실을 표시하겠다." },
+    { id:"pl3", text:"나는 AI에 개인정보/사진을 올리지 않겠다." },
+  ];
+
+  // -----------------------------
+  // State
+  // -----------------------------
+  const state = {
+    difficulty: "basic",
+    stepIndex: 0,
+    flow: [],
+    meta: {
+      preItems: [],
+      introItems: [],
+      introOptions: {}, // cardId -> options[]
+    },
+    precheck: {},      // id -> boolean (Yes=true / No=false)
+    intro: {},         // id -> chosen option
+    s1Choice: null,
+    s1Reflect: "",
+    s2Choice: null,
+    s2Agree: [],
+    ethics: {},
+    quiz: {},
+    pledges: {},
+    pledgeCustom: "",
+    postPick: null,
+  };
+
+  // -----------------------------
+  // Utils
+  // -----------------------------
+  function shuffle(arr, seed=Math.random()){
+    const a = [...arr];
+    let m = a.length;
+    let r = seed * 1000000;
+    while(m){
+      r = (r * 1664525 + 1013904223) % 4294967296;
+      const i = Math.floor((r / 4294967296) * m--);
+      [a[m], a[i]] = [a[i], a[m]];
+    }
+    return a;
+  }
+  const clamp = (n,min,max) => Math.max(min, Math.min(max,n));
+  const pct = (n) => Math.round(n) + "%";
+
+  function el(tag, attrs={}, ...children){
+    const e = document.createElement(tag);
+    Object.entries(attrs).forEach(([k,v])=>{
+      if(k==="class") e.className = v;
+      else if(k==="html") e.innerHTML = v;
+      else if(k.startsWith("on") && typeof v==="function") e.addEventListener(k.slice(2).toLowerCase(), v);
+      else if(v === false || v == null) {}
+      else e.setAttribute(k, v);
+    });
+    children.flat().forEach(c=>{
+      if(c == null) return;
+      if(typeof c === "string") e.appendChild(document.createTextNode(c));
+      else e.appendChild(c);
+    });
+    return e;
+  }
+
+  function setProgress(){
+    const total = Math.max(1, state.flow.length);
+    const p = clamp((state.stepIndex)/(total-1), 0, 1) * 100;
+    $("#progFill").style.width = pct(p);
+    $("#progText").textContent = pct(p);
+    $("#stepLabel").textContent = `Step ${state.stepIndex+1} / ${total}`;
+    $("#modeLabel").textContent = `난이도: ${state.difficulty === "basic" ? "기본" : "도전"}`;
+  }
+
+  function cardView({kicker, title, desc, body}){
+    return el("section", { class:"card" },
+      kicker ? el("p", { class:"kicker" }, kicker) : null,
+      el("h1", { class:"h1" }, title),
+      desc ? el("p", { class:"desc" }, desc) : null,
+      body ? el("div", { class:"q" }, body) : null
+    );
+  }
+
+  function choiceTile({title, desc, on, onclick}){
+    return el("div", { class:"choice" + (on ? " on" : ""), onclick },
+      el("b", {}, title),
+      desc ? el("p", {}, desc) : null
+    );
+  }
+
+  function updateNavButtons(){
+    $("#btnPrev").disabled = (state.stepIndex===0);
+    $("#btnNext").disabled = !canNext();
+
+    const stepId = state.flow[state.stepIndex]?.id;
+    if(stepId === "end_2") $("#btnNext").textContent = "완료";
+    else if(stepId === "post") $("#btnNext").textContent = "처음으로";
+    else $("#btnNext").textContent = "다음 →";
+  }
+
+  // -----------------------------
+  // 2) Precheck result feedback
+  // -----------------------------
+  function computePrecheckScore(){
+    const items = state.meta.preItems;
+    if(!items.length) return 0;
+    let ok = 0;
+    for(const it of items){
+      const v = state.precheck[it.id];
+      // goodIfTrue: true -> "예"가 좋음, false -> "아니오"가 좋음
+      const good = (it.goodIfTrue === true) ? (v === true) : (v === false);
+      if(good) ok++;
+    }
+    return ok / items.length;
+  }
+
+  function buildPrecheckFeedback(){
+    const score = computePrecheckScore();
+    const level =
+      score >= 0.75 ? { tone:"good", title:"좋은 출발!", msg:"기본 습관이 잘 형성되어 있어요. 이제 사례를 통해 연습해봅시다." } :
+      score >= 0.45 ? { tone:"warn", title:"조금만 더!", msg:"몇 가지 습관만 보완하면 좋아지겠어요. 다음 활동을 통해 자세히 알아봅시다." } :
+                     { tone:"bad",  title:"지금이 기회!", msg:"괜찮아요. 오늘 활동을 통해 똑똑한 AI 사용 습관을 알아봅시다." };
+
+    // 위험 문항(보완 포인트) 뽑기
+    const weak = [];
+    for(const it of state.meta.preItems){
+      const v = state.precheck[it.id];
+      const good = (it.goodIfTrue === true) ? (v === true) : (v === false);
+      if(!good) weak.push(it.tip);
+    }
+    const uniqueWeak = [...new Set(weak)].slice(0,2);
+    const nextTips = uniqueWeak.length
+      ? "오늘 집중 포인트:\n- " + uniqueWeak.join("\n- ")
+      : "오늘 집중 포인트:\n- 지금 습관을 유지하면서, 사례에 적용해보기";
+
+    return { score, level, nextTips };
+  }
+
+  // -----------------------------
+  // Flow builder
+  // -----------------------------
+  function buildFlow(){
+    const flow = [];
+
+    // Start
+    flow.push({
+      id:"start",
+      render: () => cardView({
+        kicker:"시작",
+        title:"AI, 똑똑하게 쓰는 법",
+        desc:"인공지능 윤리 원칙을 알아봅시다!",
+        body: el("div", {},
+          el("p", { class:"qTitle" }, "난이도를 선택해주세요."),
+          el("div", { class:"row" },
+            el("button", { class:"btn " + (state.difficulty==="basic"?"primary":""), onclick:()=>{ state.difficulty="basic"; rebuild(true); }}, "기본"),
+            el("button", { class:"btn " + (state.difficulty==="challenge"?"primary":""), onclick:()=>{ state.difficulty="challenge"; rebuild(true); }}, "도전"),
+          ),
+          el("div", { class:"feedback" },
+            "기본: 힌트가 제공됩니다.\n도전: 선택지가 늘어나고 생각을 묻는 질문이 추가됩니다."
+          )
+        )
+      }),
+      canNext: () => true
+    });
+
+    // Precheck: 4문항(화면당 1문항) + 2) 결과 피드백 화면 추가
+    const preItems = shuffle(precheckPool, Math.random()).slice(0,4);
+    state.meta.preItems = preItems;
+
+    preItems.forEach((it, idx) => {
+      flow.push({
+        id:"pre_" + it.id,
+        render: () => {
+          const val = state.precheck[it.id];
+          const body = el("div", {},
+            el("p", { class:"qTitle" }, it.text),
+            el("p", { class:"sub" }, "해당하면 ‘예’, 아니면 ‘아니오’를 눌러요."),
+            el("div", { class:"row" },
+              el("button", { class:"btn " + (val === true ? "primary" : ""), onclick:()=>{ state.precheck[it.id]=true; render(); } }, "예"),
+              el("button", { class:"btn " + (val === false ? "primary" : ""), onclick:()=>{ state.precheck[it.id]=false; render(); } }, "아니오"),
+            )
+          );
+          return cardView({
+            kicker:`프리체크 ${idx+1}/4`,
+            title:"내 AI 사용 습관 체크하기",
+            desc:"정답이 아니라, ‘지금 상태’를 확인하는 단계예요.",
+            body
+          });
+        },
+        canNext: () => (state.precheck[it.id] === true || state.precheck[it.id] === false)
+      });
+    });
+
+    // 2) 프리체크 결과 피드백 화면
+    flow.push({
+      id:"pre_result",
+      render: () => {
+        const fb = buildPrecheckFeedback();
+        return cardView({
+          kicker:"프리체크 결과",
+          title: fb.level.title,
+          desc:"이 결과는 평가가 아니라 ‘나에게 맞는 포인트’를 잡기 위한 힌트예요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, `안전 습관 점수: ${Math.round(fb.score*100)}점`),
+            el("div", { class:"feedback " + fb.level.tone }, fb.level.msg + "\n\n" + fb.nextTips)
+          )
+        });
+      },
+      canNext: () => true
+    });
+
+    // Intro: 3개 (화면당 1문항, 3지선다) + 3) 오답일 때만 보기 재제시/재도전
+    const introPick = shuffle(introCards, Math.random()).slice(0,3);
+    state.meta.introItems = introPick;
+    state.meta.introOptions = {};
+
+    // 보기 옵션을 미리 생성해서(고정) 렌더 때마다 바뀌지 않게 함
+    for(const c of introPick){
+      const allTech = introCards.map(x => x.tech);
+      const distract = shuffle(allTech.filter(t=>t!==c.tech), Math.random()).slice(0,2);
+      state.meta.introOptions[c.id] = shuffle([c.tech, ...distract], Math.random());
+    }
+
+    introPick.forEach((c, idx) => {
+      flow.push({
+        id:"intro_" + c.id,
+        render: () => {
+          const options = state.meta.introOptions[c.id] || [c.tech];
+          const chosen = state.intro[c.id];
+          const answered = !!chosen;
+          const correct = chosen === c.tech;
+
+          // 3) 정답이면 보기(선택지) 숨김, 오답이면 보기 재제시(재도전)
+          const body = el("div", {},
+            el("p", { class:"qTitle" }, "이 상황에서 쓰이는 AI 기술은?"),
+            el("p", { class:"sub" }, "상황: " + c.scene),
+
+            (!answered || !correct) ? el("div", { class:"choiceGrid" },
+              ...options.map(opt => choiceTile({
+                title: opt,
+                desc: "",
+                on: chosen === opt,
+                onclick: ()=>{ state.intro[c.id]=opt; render(); }
+              }))
+            ) : null,
+
+            answered ? (
+              correct
+                ? el("div", { class:"feedback good" },
+                    "정답!\n" +
+                    "정답: " + c.tech + "\n" +
+                    "포인트: 기술을 알면, 어떤 데이터가 쓰이는지도 예상할 수 있어요."
+                  )
+                : el("div", { class:"feedback warn" },
+                    "오답이에요. 다시 골라볼까요?\n" +
+                    "힌트: ‘상황에서 AI가 무엇을 판단/추천/변환하는지’를 떠올려요."
+                  )
+            ) : el("div", { class:"feedback" }, "보기 중 하나를 선택해요. (정답이면 다음으로!)")
+          );
+
+          return cardView({
+            kicker:`도입 ${idx+1}/3`,
+            title:"생활 속 AI",
+            desc:"정답을 맞히면 바로 다음으로 넘어가요.",
+            body
+          });
+        },
+        // 오답이면 다음으로 못 가게(재도전)
+        canNext: () => (state.intro[c.id] === c.tech)
+      });
+    });
+
+    // Section 1: 병원 시나리오 (4화면)
+    flow.push({
+      id:"s1_1",
+      render: () => cardView({
+        kicker:"섹션1 (1/4)",
+        title:"병원 AI 진단",
+        desc:"AI가 ‘폐렴일 가능성이 92%’라고 말했어요.",
+        body: el("div", {},
+          el("p", { class:"qTitle" }, "질문: 이 숫자를 바탕으로 폐암이라고 믿어도 될까?"),
+          el("div", { class:"feedback" }, "다음 화면에서 선택해보고, 어떤 일이 생길지 확인해요.")
+        )
+      }),
+      canNext: () => true
+    });
+
+    flow.push({
+      id:"s1_2",
+      render: () => {
+        const opts = [
+          { id:"A", t:"AI를 믿고 바로 치료 시작", d:"속도는 빠르지만 오진 위험이 있을까?" },
+          { id:"B", t:"AI는 참고만, 검사/문진 후 결정", d:"시간은 조금 걸리지만 정확도는?" },
+        ];
+        if(state.difficulty==="challenge") opts.push({ id:"C", t:"AI에게 근거(설명/출처) 요청", d:"왜 92%인지 먼저 확인!" });
+
+        const body = el("div", {},
+          el("p", { class:"qTitle" }, "당신이라면 어떻게 하시겠습니까?"),
+          el("div", { class:"choiceGrid" },
+            ...opts.map(o => choiceTile({
+              title: o.t,
+              desc: o.d,
+              on: state.s1Choice === o.id,
+              onclick: ()=>{ state.s1Choice = o.id; render(); }
+            }))
+          )
+        );
+
+        return cardView({
+          kicker:"섹션1 (2/4)",
+          title:"선택하기",
+          desc:"선택은 ‘정답’이 아니라 ‘근거’가 중요해요.",
+          body
+        });
+      },
+      canNext: () => !!state.s1Choice
+    });
+
+    flow.push({
+      id:"s1_3",
+      render: () => {
+        const c = state.s1Choice;
+        let fb = { tone:"warn", text:"선택하면 결과가 여기에 나와요." };
+
+        if(c==="A"){
+          fb = { tone:"warn", text:"가능한 결과:\n- 빠르게 치료를 시작해 도움될 수도 있어요.\n- 하지만 AI는 확률이라 오진이면 불필요한 처치가 생길 수 있어요.\n\n포인트: ‘추가 확인’이 안전장치!" };
+        }else if(c==="B"){
+          fb = { tone:"good", text:"가능한 결과:\n- 검사/문진/병력을 함께 보니 정확도가 높아져요.\n\n포인트: AI(보조) + 사람(최종 결정/책임) = 좋은 협업" };
+        }else if(c==="C"){
+          fb = { tone:"good", text:"가능한 결과:\n- AI가 어떤 근거로 판단했는지 확인하면 오류를 줄일 수 있어요.\n\n포인트: 근거 요청 + 재검증 = 검증 습관" };
+        }
+
+        return cardView({
+          kicker:"섹션1 (3/4)",
+          title:"결과 보기",
+          desc:"장점과 위험을 같이 봐야 균형이 생겨요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "내 선택의 핵심 포인트는?"),
+            el("div", { class:"feedback " + fb.tone }, fb.text)
+          )
+        });
+      },
+      canNext: () => true
+    });
+
+    flow.push({
+      id:"s1_4",
+      render: () => {
+        // 4) 입력해도 다음으로 못 가던 문제 해결:
+        // - 입력할 때 state 업데이트 + updateNavButtons() 호출로 다음 버튼 즉시 활성화
+        const ta = el("textarea", {
+          placeholder:"예: AI는 확률이라 틀릴 수 있고, 내 상황(증상/병력)을 반영하려면 추가 확인이 필요해서.",
+          oninput:(e)=>{
+            state.s1Reflect = e.target.value;
+            updateNavButtons(); // ✅ 즉시 반영
+          }
+        });
+        ta.value = state.s1Reflect || "";
+
+        return cardView({
+          kicker:"섹션1 (4/4)",
+          title:"생각해 볼까요",
+          desc:"여러분의 생각은 어떤가요?",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "AI가 92%라고 말해도, 내가 ‘한 번 더 확인’해야 하는 이유는?"),
+            ta,
+            el("div", { class:"feedback" }, "여러분의 생각을 쓰고, [다음]을 눌러주세요.")
+          )
+        });
+      },
+      // ✅ 어떤 글이든(공백 제외) 1글자 이상이면 OK
+      canNext: () => (state.s1Reflect || "").trim().length >= 1
+    });
+
+    // Mini concept: 3화면
+    [
+      { k:"알아봅시다 (1/3)", t:"AI는 '도구'일 뿐, '주체'가 아닙니다.", d:"결과물에 대한 최종 책임은 사용자에게 있습니다." },
+      { k:"알아봅시다 (2/3)", t:"데이터 속의 '편견'을 찾아내는 눈이 필요합니다.", d:"AI의 불완전함을 인지하고 비판적으로 바라봐야 합니다." },
+      { k:"알아봅시다 (3/3)", t:"흔적을 남기는 '데이터 예절'", d:"개인정보 보호하고 저작권을 존중해야 합니다." },
+    ].forEach((m) => {
+      flow.push({
+        id:"mini_" + m.k,
+        render: () => cardView({
+          kicker:m.k,
+          title:m.t,
+          desc:m.d,
+          body: el("div", {}, el("p", { class:"qTitle" }, "위 내용을 읽어보고 [다음]을 눌러주세요."))
+        }),
+        canNext: () => true
+      });
+    });
+
+    // Section 2: 학교 위험 감지 (4화면)
+    flow.push({
+      id:"s2_1",
+      render: () => cardView({
+        kicker:"섹션2 (1/4)",
+        title:"교내 위험 감지 시스템",
+        desc:"학교가 AI로 위험 상황을 빠르게 감지하는 시스템을 도입하려고 해요.",
+        body: el("div", {},
+          el("p", { class:"qTitle" }, "핵심 쟁점은? 빠른 감지를 통한 안전 확보 vs 사생활침해와 오탐지에 따른 피해(인권문제)"),
+          el("div", { class:"feedback" }, "다음 화면에서 여러분의 입장을 선택하세요.")
+        )
+      }),
+      canNext: () => true
+    });
+
+    flow.push({
+      id:"s2_2",
+      render: () => {
+        const opts = [
+          { id:"pro", t:"찬성", d:"안전이 더 중요하다고 생각한다." },
+          { id:"con", t:"반대", d:"감시/오탐지 위험이 더 크다고 생각한다." },
+        ];
+        if(state.difficulty==="challenge"){
+          opts.push({ id:"conditional", t:"조건부 찬성", d:"도입하되 규칙을 강하게 만든다." });
+        }
+
+        return cardView({
+          kicker:"섹션2 (2/4)",
+          title:"의견 선택",
+          desc:"정답은 없어요. 대신 그 이유를 생각해보세요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "당신의 의견은?"),
+            el("div", { class:"choiceGrid" },
+              ...opts.map(o => choiceTile({
+                title: o.t,
+                desc: o.d,
+                on: state.s2Choice === o.id,
+                onclick: ()=>{ state.s2Choice = o.id; render(); }
+              }))
+            )
+          )
+        });
+      },
+      canNext: () => !!state.s2Choice
+    });
+
+    flow.push({
+      id:"s2_3",
+      render: () => {
+        let fb = { tone:"warn", text:"입장을 선택하면 요약이 나와요." };
+        if(state.s2Choice==="pro"){
+          fb = { tone:"warn", text:"찬성의 장점/위험:\n- 장점: 위험 상황을 더 빨리 발견\n- 위험: 오탐지/감시 느낌\n\n다음 화면에서 ‘운영 원칙’을 골라 균형을 만들어봐요." };
+        }else if(state.s2Choice==="con"){
+          fb = { tone:"warn", text:"반대의 장점/위험:\n- 장점: 사생활/자유 보호\n- 위험: 발견이 늦어질 수 있음\n\n다음 화면에서 ‘대안/원칙’을 골라 설득력을 만들어봐요." };
+        }else{
+          fb = { tone:"good", text:"조건부 찬성의 핵심:\n- 도입하되, 최소 수집/인간 확인/이의제기를 강하게!\n\n다음 화면에서 ‘운영 원칙’을 골라 합의문을 만들어요." };
+        }
+        return cardView({
+          kicker:"섹션2 (3/4)",
+          title:"선택 결과",
+          desc:"한쪽만 보는 게 아니라, 장점과 위험을 같이 봐요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "균형 포인트 확인"),
+            el("div", { class:"feedback " + fb.tone }, fb.text)
+          )
+        });
+      },
+      canNext: () => true
+    });
+
+    flow.push({
+      id:"s2_4",
+      render: () => {
+        const rules = [
+          { id:"ag2", text:"최소 수집/저장 최소화" },
+          { id:"ag3", text:"인간 최종 확인" },
+          { id:"ag4", text:"이의제기/정정 절차" },
+          { id:"ag5", text:"보안 강화(접근 통제)" },
+          { id:"ag1", text:"목적을 명확히(목적 제한)" },
+          { id:"ag6", text:"기간 제한(보관 기한)" },
+        ];
+
+        const body = el("div", {},
+          el("p", { class:"qTitle" }, "운영 원칙 3개를 고르자"),
+          el("p", { class:"sub" }, "선택한 3가지가 ‘우리 학교 합의문’이 돼요."),
+          el("div", { class:"choiceGrid" },
+            ...rules.map(r => choiceTile({
+              title: r.text,
+              desc:"",
+              on: state.s2Agree.includes(r.id),
+              onclick: ()=>{
+                const on = state.s2Agree.includes(r.id);
+                if(on){
+                  state.s2Agree = state.s2Agree.filter(x=>x!==r.id);
+                }else{
+                  if(state.s2Agree.length >= 3) return;
+                  state.s2Agree.push(r.id);
+                }
+                render();
+              }
+            }))
+          ),
+          el("div", { class:"feedback" },
+            "선택한 원칙: " + (state.s2Agree.length ? state.s2Agree.map(id => rules.find(r=>r.id===id).text).join(" / ") : " ")
+          )
+        );
+
+        return cardView({
+          kicker:"섹션2 (4/4)",
+          title:"우리 학교 합의문 만들기",
+          desc:"기술보다 ‘규칙’이 안전을 만든다!",
+          body
+        });
+      },
+      canNext: () => state.s2Agree.length === 3
+    });
+
+    // Section 3: 알맞은 인공지능 윤리 원칙 고르기 (5개)
+    ethicCases.forEach((c, idx) => {
+      flow.push({
+        id:"eth_" + c.id,
+        render: () => {
+          const chosen = state.ethics[c.id];
+
+          const body = el("div", {},
+            el("p", { class:"qTitle" }, c.title),
+            el("p", { class:"sub" }, c.text),
+            el("div", { class:"choiceGrid" },
+              ...principles.map(p => choiceTile({
+                title: p.title,
+                desc: p.hint,
+                on: chosen === p.id,
+                onclick: ()=>{ state.ethics[c.id] = p.id; render(); }
+              }))
+            ),
+            chosen ? el("div", { class:"feedback " + (chosen===c.ans ? "good" : "warn") },
+              (chosen===c.ans ? "좋아요!\n" : "다시 한번 생각해볼까요?!\n") +
+              "핵심: " + (principles.find(p=>p.id===c.ans)?.title || "—")
+            ) : el("div", { class:"feedback" }, "하나를 선택하면 바로 확인할 수 있어요.")
+          );
+
+          return cardView({
+            kicker:`섹션3 윤리 매칭 ${idx+1}/${ethicCases.length}`,
+            title:"아래 상황에서는 어떤 윤리 원칙이 필요할까?",
+            desc:"아래 목록에서 선택해보세요.",
+            body
+          });
+        },
+        canNext: () => !!state.ethics[c.id]
+      });
+    });
+
+    // Section 4: Quiz (6문항)
+    quiz.forEach((q, idx) => {
+      flow.push({
+        id:"quiz_" + q.id,
+        render: () => {
+          const answer = state.quiz[q.id];
+          let body = el("div", {});
+
+          if(q.type==="ox"){
+            body = el("div", {},
+              el("p", { class:"qTitle" }, q.text),
+              el("div", { class:"row" },
+                el("button", { class:"btn " + (answer==="O" ? "primary" : ""), onclick:()=>{ state.quiz[q.id]="O"; render(); } }, "O"),
+                el("button", { class:"btn " + (answer==="X" ? "primary" : ""), onclick:()=>{ state.quiz[q.id]="X"; render(); } }, "X"),
+              ),
+              answer ? el("div", { class:"feedback " + (answer===q.ans ? "good" : "warn") },
+                (answer===q.ans ? "정답!\n" : "다시 한 번 생각해 볼까요?!\n") + q.exp
+              ) : el("div", { class:"feedback" }, "O 또는 X를 선택하세요.")
+            );
+          }
+
+          if(q.type==="mc"){
+            body = el("div", {},
+              el("p", { class:"qTitle" }, q.text),
+              el("div", { class:"choiceGrid" },
+                ...q.opts.map((opt, i) => choiceTile({
+                  title: opt,
+                  desc:"",
+                  on: answer === i,
+                  onclick: ()=>{ state.quiz[q.id]=i; render(); }
+                }))
+              ),
+              (answer!=null) ? el("div", { class:"feedback " + (answer===q.ans ? "good" : "warn") },
+                (answer===q.ans ? "정답!\n" : "다시 한 번 생각해 볼까요?\n") + q.exp
+              ) : el("div", { class:"feedback" }, "보기 하나를 선택하세요.")
+            );
+          }
+
+          if(q.type==="select"){
+            const sel = el("select", {
+              onchange:(e)=>{ state.quiz[q.id] = e.target.value; render(); }
+            },
+              el("option", { value:"" }, "선택하세요"),
+              ...q.opts.map(o => el("option", { value:o.id, selected: answer===o.id ? "selected" : null }, o.text))
+            );
+
+            body = el("div", {},
+              el("p", { class:"qTitle" }, q.text),
+              sel,
+              (answer) ? el("div", { class:"feedback " + (answer===q.ans ? "good" : "warn") },
+                (answer===q.ans ? "정답!\n" : "다시 한 번 생각해 볼까요?\n") + q.exp
+              ) : el("div", { class:"feedback" }, "드롭다운에서 하나를 선택하세요.")
+            );
+          }
+
+          return cardView({
+            kicker:`섹션4 퀴즈 ${idx+1}/${quiz.length}`,
+            title:"핵심 내용 확인",
+            desc:"인공지능을 책임감 있게 사용하는 방법을 알아봅시다.",
+            body
+          });
+        },
+        canNext: () => (state.quiz[q.id] !== undefined && state.quiz[q.id] !== "" && state.quiz[q.id] !== null)
+      });
+    });
+
+    // End: pledge pick
+    flow.push({
+      id:"end_1",
+      render: () => {
+        const custom = el("input", {
+          class:"input",
+          placeholder:"예: AI 정보를 공유하기 전에 원출처를 확인하겠다.",
+          value: state.pledgeCustom || "",
+          oninput:(e)=>{ state.pledgeCustom = e.target.value; updateNavButtons(); }
+        });
+
+        return cardView({
+          kicker:"마무리 (1/2)",
+          title:"나의 선언문 만들기",
+          desc:"오늘 배운 걸 ‘내 규칙’으로 바꾸면 진짜 내 것이 돼요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "나의 AI 사용 다짐을 고르자"),
+            el("p", { class:"sub" }, "최소 1개는 선택하거나, 아래에 직접 써주세요."),
+            el("div", { class:"choiceGrid" },
+              ...pledgeOptions.map(p => choiceTile({
+                title: p.text,
+                desc:"",
+                on: !!state.pledges[p.id],
+                onclick: ()=>{ state.pledges[p.id] = !state.pledges[p.id]; render(); }
+              }))
+            ),
+            el("p", { class:"sub", style:"margin-top:14px" }, "추가 다짐(선택)"),
+            custom
+          )
+        });
+      },
+      canNext: () => {
+        const anyPick = Object.values(state.pledges).some(Boolean);
+        const custom = (state.pledgeCustom || "").trim().length >= 1;
+        return anyPick || custom;
+      }
+    });
+
+    flow.push({
+      id:"end_2",
+      render: () => {
+        const lines = pledgeOptions.filter(p=>state.pledges[p.id]).map(p=>"- " + p.text);
+        const custom = (state.pledgeCustom || "").trim();
+        if(custom) lines.push("- " + custom);
+        const finalText = lines.join("\n");
+
+        const correctEth = ethicCases.reduce((acc, c)=> acc + ((state.ethics[c.id]===c.ans) ? 1 : 0), 0);
+        const correctQuiz = quiz.reduce((acc, q)=> {
+          const a = state.quiz[q.id];
+          if(q.type==="ox") return acc + (a===q.ans ? 1 : 0);
+          if(q.type==="mc") return acc + (a===q.ans ? 1 : 0);
+          if(q.type==="select") return acc + (a===q.ans ? 1 : 0);
+          return acc;
+        }, 0);
+
+        return cardView({
+          kicker:"마무리 (2/2)",
+          title:"끝!",
+          desc:"이제 AI를 ‘잘 쓰는 습관’이 남았어요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "완성! 아래를 복사해서 공유해도 좋아요."),
+            (() => {
+              const ta = el("textarea", { readonly:"true" });
+              ta.value = finalText || "";
+              return ta;
+            })(),
+            el("div", { class:"row" },
+              el("button", { class:"btn primary", onclick: async ()=>{
+                try{
+                  await navigator.clipboard.writeText(finalText || "");
+                  alert("복사 완료!");
+                }catch(e){
+                  alert("복사 실패: 텍스트를 직접 드래그해서 복사해도 돼요.");
+                }
+              }}, "복사하기")
+            ),
+            el("div", { class:"feedback" },
+              "오늘 결과(참고):\n" +
+              `- 윤리 매칭 정답: ${correctEth}/${ethicCases.length}\n` +
+              `- 퀴즈 정답: ${correctQuiz}/${quiz.length}\n\n` +
+              "핵심 3가지: 검증(출처) / 보호(개인정보) / 통제(사람의 최종 결정)"
+            )
+          )
+        });
+      },
+      canNext: () => true
+    });
+
+
+
+    // Post: follow-up missions (후속 활동 추천)
+    flow.push({
+      id:"post",
+      render: () => {
+        const missions = [
+          { id:"m1", t:"미션 1) 출처 2곳 확인", d:"AI 답 1개를 골라 2개 출처로 교차검증" },
+          { id:"m2", t:"미션 2) 개인정보 점검", d:"최근 AI 사용에서 개인정보/사진이 있었는지 점검" },
+          { id:"m3", t:"미션 3) 다른 관점 보기", d:"추천 피드/검색에서 반대 관점 1개 찾아 비교" },
+        ];
+
+        const pick = state.postPick;
+
+        const detailMap = {
+          m1: "방법(10분):\n1) AI 답변 1개 선택\n2) 신뢰할만한 출처 2곳(공공기관/교과서/언론 등)에서 확인\n3) '일치한 점/달랐던 점' 1줄씩 적기",
+          m2: "방법(10분):\n1) AI에 입력한 내용 떠올리기\n2) 이름/얼굴/학교/연락처 등 포함 여부 체크\n3) 앞으로의 규칙 1개 만들기(예: 사진은 절대 업로드 X)",
+          m3: "방법(10분):\n1) 같은 주제를 다른 키워드로 2번 검색\n2) 서로 다른 관점 글 2개 찾기\n3) 내 생각이 바뀐 점 1줄 적기",
+        };
+
+        return cardView({
+          kicker: "후속 활동",
+          title: "스스로 해보세요",
+          desc: "오늘 배운 걸 실제 습관으로 만드는 10분 활동이에요.",
+          body: el("div", {},
+            el("p", { class:"qTitle" }, "하나를 골라보세요"),
+            el("div", { class:"choiceGrid" },
+              ...missions.map(m => choiceTile({
+                title: m.t,
+                desc: m.d,
+                on: pick === m.id,
+                onclick: ()=>{ state.postPick = m.id; render(); }
+              }))
+            ),
+            pick
+              ? el("div", { class:"feedback good" }, detailMap[pick])
+              : el("div", { class:"feedback" }, "미션을 고르면 방법이 여기 나타나요."),
+
+            el("div", { class:"row" },
+              el("button", { class:"btn", onclick:()=>{ rebuild(true); window.scrollTo({top:0, behavior:"smooth"}); }}, "처음으로"),
+              el("button", { class:"btn primary", onclick:()=>{ state.difficulty="challenge"; rebuild(true); window.scrollTo({top:0, behavior:"smooth"}); }}, "도전 모드로 다시")
+            )
+          )
+        });
+      },
+      canNext: () => true
+    });
+    state.flow = flow;
+  }
+
+  // -----------------------------
+  // Navigation
+  // -----------------------------
+  function canNext(){
+    return state.flow[state.stepIndex]?.canNext?.() ?? true;
+  }
+  function next(){
+    if(!canNext()) return;
+    if(state.stepIndex < state.flow.length-1){
+      state.stepIndex++;
+      render();
+    }else{
+      // 마지막 화면(후속 활동)에서 '처음으로'
+      rebuild(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+  function prev(){
+    if(state.stepIndex > 0){
+      state.stepIndex--;
+      render();
+    }
+  }
+
+  $("#btnNext").addEventListener("click", next);
+  $("#btnPrev").addEventListener("click", prev);
+  $("#btnReset").addEventListener("click", () => rebuild(true));
+
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if(tag==="textarea" || tag==="input" || tag==="select") return;
+    if(e.key.toLowerCase()==="n") next();
+    if(e.key.toLowerCase()==="p") prev();
+  });
+
+  // -----------------------------
+  // Render
+  // -----------------------------
+  function render(){
+    app.innerHTML = "";
+    setProgress();
+
+    const step = state.flow[state.stepIndex];
+    if(!step) return;
+
+    app.appendChild(step.render());
+    updateNavButtons();
+  }
+
+  // -----------------------------
+  // Reset / rebuild
+  // keepDifficulty=true => 난이도 유지
+  // -----------------------------
+  function rebuild(keepDifficulty){
+    const keep = keepDifficulty ? state.difficulty : "basic";
+
+    state.stepIndex = 0;
+    state.flow = [];
+    state.meta = { preItems: [], introItems: [], introOptions: {} };
+
+    state.precheck = {};
+    state.intro = {};
+    state.s1Choice = null;
+    state.s1Reflect = "";
+    state.s2Choice = null;
+    state.s2Agree = [];
+    state.ethics = {};
+    state.quiz = {};
+    state.pledges = {};
+    state.pledgeCustom = "";
+    state.postPick = null;
+
+    state.difficulty = keep;
+
+    buildFlow();
+    render();
+  }
+
+  // Init
+  buildFlow();
+  render();
+})();
+</script>
+</body>
+</html>
